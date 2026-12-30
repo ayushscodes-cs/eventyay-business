@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import DatabaseError, IntegrityError, transaction
-from django.utils.timezone import now
+from django.utils.timezone import is_naive, make_aware, now
 from eventyay.base.settings import GlobalSettingsObject
 
 from .models import CountryFeeSetting
@@ -182,6 +182,7 @@ def record_usage(
     idempotency_key,
     event=None,
     metadata=None,
+    occurred_at=None,
 ):
     """
     Atomically records a usage event.
@@ -189,6 +190,13 @@ def record_usage(
     Returns the created UsageRecord or None if it was already processed.
     """
     from .models import UsageRecord
+
+    if occurred_at is None:
+        effective_occurred_at = now()
+    elif is_naive(occurred_at):
+        effective_occurred_at = make_aware(occurred_at)
+    else:
+        effective_occurred_at = occurred_at
 
     try:
         with transaction.atomic():
@@ -202,7 +210,7 @@ def record_usage(
                 source_id=source_id,
                 idempotency_key=idempotency_key,
                 metadata=metadata or {},
-                occurred_at=now(),
+                occurred_at=effective_occurred_at,
             )
             return record
     except IntegrityError as exc:

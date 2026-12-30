@@ -873,6 +873,7 @@ if entitlement_usage_recorded:
         source_id: str,
         idempotency_key: str,
         event=None,
+        occurred_at=None,
         metadata=None,
         **kwargs,
     ):
@@ -892,6 +893,7 @@ if entitlement_usage_recorded:
             source_id=source_id,
             idempotency_key=idempotency_key,
             metadata=metadata,
+            occurred_at=occurred_at,
         )
 
 
